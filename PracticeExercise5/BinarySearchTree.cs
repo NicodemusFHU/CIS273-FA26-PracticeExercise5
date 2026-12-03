@@ -11,12 +11,25 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
     public int Height {
        get
         {
-          throw new NotImplementedException();  
+          if (IsEmpty)
+            {
+                return 0;
+            }
+            else
+            {
+                return HeightRecursive(Root);
+            }
         } 
     }
 
-    private int HeightRecursive( BinarySearchTreeNode<T>? node) {
-        throw new NotImplementedException(); 
+    private int HeightRecursive( BinarySearchTreeNode<T>? node)
+    {
+        if (node == null)
+        {
+            return -1;
+        }
+
+        return 1 + Math.Max(HeightRecursive(node.Left), HeightRecursive(node.Right));
     }
 
     public void Add(int key, T value)
@@ -85,11 +98,23 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
 
     /* ADVANCED METHODS and PROPERTIES */ 
 
-    public int? MinKey => throw new NotImplementedException();
+    public int? MinKey => MinNode(Root)?.Key;
 
     public int? MaxKey => throw new NotImplementedException();
 
-    public Tuple<int, T>? Min => throw new NotImplementedException(); 
+    public Tuple<int, T>? Min
+    {
+        get
+        {
+            if (IsEmpty)
+            {
+                return null;
+            }
+            var minNode = MinNode(Root);
+
+            return new Tuple<int,T>(minNode.Key, minNode.Value);
+        }
+    }
 
     public Tuple<int, T>? Max => throw new NotImplementedException();
 
@@ -101,21 +126,87 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
         throw new NotImplementedException();
     }
 
-    private BinarySearchTreeNode<T> MinNode(BinarySearchTreeNode<T> node)
+    private BinarySearchTreeNode<T>? MinNode(BinarySearchTreeNode<T> node)
     {
-        throw new NotImplementedException();
+        if (node == null)
+        {
+            return null;
+        }
+
+        if (node.Left == null)
+        {
+            return node;
+        }
+
+        return MinNode(node);
     }
 
     public int? NextKey(int key)
     {
-        throw new NotImplementedException();
+        var node = GetNode(key);
+        if (node == null)
+        {
+            throw new KeyNotFoundException();
+        }
+
+        if (node.Right != null)
+        {
+            return MinNode(node.Right).Key;
+        }
+
+        return NextAncestorRecursive(node)?.Key;
+    }
+
+    private BinarySearchTreeNode<T>? NextAncestorRecursive(BinarySearchTreeNode<T> node)
+    {
+        var parent = node.Parent;
+
+        if (parent == null)
+        {
+            return null;
+        }
+
+        if (node == parent.Left)
+        {
+            return parent;
+        }
+
+        return NextAncestorRecursive(parent);
     }
 
     public int? PrevKey(int key)
     {
-        throw new NotImplementedException();
+        var node = GetNode(key);
+        if (node == null)
+        {
+            throw new KeyNotFoundException();
+        }
+
+        if (node.Left != null)
+        {
+            return MaxNode(node.Left).Key;
+        }
+
+        return PreviousAncestorRecursive(parent);
     }
 
+        private BinarySearchTreeNode<T>? PreviousAncestorRecursive(BinarySearchTreeNode<T> node)
+    {
+        var parent = node.Parent;
+
+        if (parent == null)
+        {
+            return null;
+        }
+
+        if (node == parent.Left)
+        {
+            return parent;
+        }
+
+        return PreviousAncestorRecursive(parent);
+    }
+    
     /// <summary>
     /// Return all keys between min and max (inclusive), in ascending order.
     /// Returns an empty list if no keys match, including when min is greater than max.
@@ -127,8 +218,4 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
     {
         throw new NotImplementedException();
     }
-
-    
 }
-
-
