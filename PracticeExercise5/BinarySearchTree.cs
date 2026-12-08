@@ -152,7 +152,7 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
             return;
         }
 
-        BinarySearchTreeNode<T> successor = GetNode((NextKey(nodeToRemove.Key)).Value);
+        BinarySearchTreeNode<T> successor = GetNode(NextKey(nodeToRemove.Key).Value);
         nodeToRemove.Key = successor.Key;
         nodeToRemove.Value = successor.Value;
     }
@@ -229,12 +229,45 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
         keys.Add(node.Key);
         InOrderKeysRecursive(node.Left, keys);
         InOrderKeysRecursive(node.Right, keys);
-
     }
 
-    public List<int> PreOrderKeys => throw new NotImplementedException();
+     public List<int> PreOrderKeys {
+        get {
+            var keys = new List<int>();
+            PreOrderKeysRecursive(Root, keys);
+            return keys;
+        }
+    }
 
-    public List<int> PostOrderKeys => throw new NotImplementedException();
+    private void PreOrderKeysRecursive(BinarySearchTreeNode<T>? node, List<int> keys)
+    {
+        if (node is null)
+        {
+            return;
+        }
+        keys.Add(node.Key);
+        PreOrderKeysRecursive(node.Left, keys);
+        PreOrderKeysRecursive(node.Right, keys);
+    }
+
+     public List<int> PostOrderKeys {
+        get {
+            var keys = new List<int>();
+            PostOrderKeysRecursive(Root, keys);
+            return keys;
+        }
+    }
+
+    private void PostOrderKeysRecursive(BinarySearchTreeNode<T>? node, List<int> keys)
+    {
+        if (node is null)
+        {
+            return;
+        }
+        PostOrderKeysRecursive(node.Left, keys);
+        PostOrderKeysRecursive(node.Right, keys);
+        keys.Add(node.Key);
+    }
 
     
 
@@ -242,23 +275,34 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
 
     public int? MinKey => MinNode(Root)?.Key;
 
-    public int? MaxKey => throw new NotImplementedException();
+    public int? MaxKey => MaxNode(Root)?.Key;
 
-    public Tuple<int, T>? Min
-    {
+    public Tuple<int, T>? Min{
         get
         {
             if (IsEmpty)
             {
                 return null;
             }
+            
             var minNode = MinNode(Root);
 
             return new Tuple<int,T>(minNode.Key, minNode.Value);
         }
     }
 
-    public Tuple<int, T>? Max => throw new NotImplementedException();
+    public Tuple<int, T>? Max{
+        get
+        {
+            if (Root == null)
+            {
+                return null;
+            }
+
+            var node = MaxNode(Root);
+            return new (node.Key, node.Value);
+        }
+    }
 
     public double? MedianKey => throw new NotImplementedException();
     
@@ -351,7 +395,7 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
             return null;
         }
 
-        if (node == parent.Left)
+        if (node == parent.Right)
         {
             return parent;
         }
