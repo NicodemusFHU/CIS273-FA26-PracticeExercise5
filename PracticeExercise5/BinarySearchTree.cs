@@ -134,6 +134,8 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
 
             var child = nodeToRemove.Left ?? nodeToRemove.Right;
 
+            child.Parent = parent;
+
             if (parent == null)
             {
                 Root = child;
@@ -155,6 +157,8 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
         BinarySearchTreeNode<T> successor = GetNode(NextKey(nodeToRemove.Key).Value);
         nodeToRemove.Key = successor.Key;
         nodeToRemove.Value = successor.Value;
+
+        Remove(successor);
     }
 
     public T Search(int key)
@@ -226,8 +230,8 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
         {
             return;
         }
-        keys.Add(node.Key);
         InOrderKeysRecursive(node.Left, keys);
+        keys.Add(node.Key);
         InOrderKeysRecursive(node.Right, keys);
     }
 
